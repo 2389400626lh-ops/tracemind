@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <script>
+    try {
+      const saved = localStorage.getItem('color-scheme');
+      if (saved === 'light' || saved === 'dark') {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch (_) {}
+  </script>
+  <title>TraceMind — Socratic Reasoning X-Ray & Misconception Coach</title>
+  <meta name="description" content="Build beyond the right answer: isolate the exact reasoning step where a misconception begins, visualize prerequisite gaps, and verify true mastery through transfer checks." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d4ed8'/%3E%3Ccircle cx='20' cy='22' r='6' fill='%23ffffff'/%3E%3Ccircle cx='44' cy='22' r='6' fill='%23fbbf24'/%3E%3Ccircle cx='32' cy='44' r='7' fill='%2334d399'/%3E%3Cpath d='M25 24 L39 24 M23 27 L29 38 M41 27 L35 38' stroke='%23ffffff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to workspace</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">TM</span>
+        <div>
+          <h1 class="brand-title">TraceMind</h1>
+          <p class="brand-sub">Socratic Reasoning X-Ray · Build Beyond the Right Answer</p>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Primary workspaces">
+        <button type="button" class="nav-tab is-active" data-view="studio" aria-pressed="true">Reasoning X-Ray</button>
+        <button type="button" class="nav-tab" data-view="cohort" aria-pressed="false">Cohort Heatmap</button>
+        <button type="button" class="nav-tab" data-view="evaluation" aria-pressed="false">Evaluation &amp; Pilot</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button type="button" id="open-report-btn" class="btn btn-secondary">Export Brief</button>
+        <button type="button" id="theme-toggle-btn" class="btn btn-ghost" aria-label="Toggle color theme" title="Toggle light or dark theme">
+          <span id="theme-toggle-label">Theme</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="container">
+    <!-- Hero Banner -->
+    <section class="hero" aria-labelledby="hero-heading">
+      <div class="hero-copy">
+        <span class="eyebrow">ConstructEd 2026 · Understand &amp; Diagnose</span>
+        <h2 id="hero-heading">Stop handing out answers. Pinpoint where understanding breaks.</h2>
+        <p>
+          Standard AI tutors solve problems in one click—creating an <em>illusion of competence</em>.
+          <strong>TraceMind</strong> keeps the final answer locked, X-rays your step-by-step reasoning to isolate the exact
+          <strong>First Divergence Step</strong>, maps the root misconception onto a prerequisite graph, and unlocks
+          <strong>Verified Mastery</strong> only after you pass an isomorphic Transfer Check.
+        </p>
+      </div>
+      <dl class="hero-kpis" aria-label="Live session summary">
+        <div class="kpi-card">
+          <dt>Verified Mastery</dt>
+          <dd id="kpi-mastered">0 / 6</dd>
+        </div>
+        <div class="kpi-card">
+          <dt>Transfer Accuracy</dt>
+          <dd id="kpi-transfer">—</dd>
+        </div>
+        <div class="kpi-card">
+          <dt>Privacy Architecture</dt>
+          <dd>100% Local</dd>
+        </div>
+      </dl>
+    </section>
+
+    <!-- VIEW 1: REASONING X-RAY STUDIO -->
+    <section id="view-studio" class="view-panel">
+      <div class="studio-grid">
+        <!-- Left Rail: Problem Bank & Mode -->
+        <aside class="panel problem-rail" aria-label="Problem selector">
+          <div class="panel-header">
+            <h3>Diagnostic Scenarios</h3>
+            <span class="badge">6 STEM + Custom</span>
+          </div>
+
+          <div class="mode-switch" role="group" aria-label="Workspace mode">
+            <button type="button" id="mode-curated-btn" class="chip is-selected">Curated Lab</button>
+            <button type="button" id="mode-custom-btn" class="chip">Custom Problem</button>
+          </div>
+
+          <ul id="problem-list" class="problem-list" aria-label="Curated misconception problems"></ul>
+
+          <div class="rail-footnote">
+            <strong>Answer-Locked Protocol:</strong> Final answers are never revealed automatically. Repair the diverging step to unlock the Transfer Check.
+          </div>
+        </aside>
+
+        <!-- Center Column: Problem Prompt & Step Trace Editor -->
+        <section class="panel editor-panel" aria-labelledby="active-problem-title">
+          <div id="curated-prompt-box">
+            <div class="meta-row">
+              <span id="active-subject" class="badge badge-accent">Calculus</span>
+              <span id="active-difficulty" class="badge">Introductory</span>
+              <span id="mastery-pill" class="badge badge-success" hidden>Verified Mastery</span>
+            </div>
+            <h3 id="active-problem-title" class="problem-heading"></h3>
+            <p id="active-problem-prompt" class="problem-prompt"></p>
+            <p class="objective-line"><strong>Target Concept:</strong> <span id="active-objective"></span></p>
+          </div>
+
+          <div id="custom-prompt-box" hidden>
+            <div class="meta-row">
+              <span class="badge badge-accent">Free-Form General X-Ray</span>
+              <span class="badge">Any STEM / Logic Topic</span>
+            </div>
+            <h3 class="problem-heading">Analyze Your Own Problem &amp; Reasoning</h3>
+            <div class="custom-fields">
+              <label class="field">
+                <span>Problem Title</span>
+                <input id="custom-title-input" type="text" placeholder="e.g., Solving x² = x without losing a root" value="Solving x² = x over Real Numbers" />
+              </label>
+              <label class="field">
+                <span>Subject / Domain</span>
+                <input id="custom-domain-input" type="text" placeholder="e.g., Algebra, Discrete Math, Chemistry" value="Algebra" />
+              </label>
+              <label class="field">
+                <span>Problem Statement (optional)</span>
+                <input id="custom-prompt-input" type="text" placeholder="Paste your homework or practice question" value="Find all real solutions to x² = x and justify every algebraic step." />
+              </label>
+            </div>
+          </div>
+
+          <div class="editor-toolbar">
+            <label for="trace-input" class="editor-label">Your Step-by-Step Reasoning Trace (one step per line)</label>
+            <div class="toolbar-buttons">
+              <button type="button" id="load-flawed-btn" class="btn btn-subtle">Load Flawed Student Trace</button>
+              <button type="button" id="load-mastery-btn" class="btn btn-subtle">Load Repaired Trace</button>
+              <button type="button" id="clear-trace-btn" class="btn btn-ghost">Clear</button>
+            </div>
+          </div>
+
+          <textarea
+            id="trace-input"
+            class="trace-textarea"
+            rows="7"
+            spellcheck="false"
+            placeholder="Write each reasoning step on a new line..."
+          ></textarea>
+
+          <div class="editor-footer">
+            <button type="button" id="run-xray-btn" class="btn btn-primary">Run Reasoning X-Ray</button>
+            <span id="status-banner" class="status-banner" role="status" aria-live="polite">
+              Ready — load a flawed student trace or write your own steps.
+            </span>
+          </div>
+
+          <!-- Step-by-Step X-Ray Breakdown -->
+          <div id="step-results-container" class="step-results" hidden>
+            <div class="section-subhead">
+              <h4>Step-by-Step X-Ray Breakdown</h4>
+              <span id="divergence-badge" class="badge"></span>
+            </div>
+            <ol id="step-results-list" class="step-list"></ol>
+          </div>
+        </section>
+
+        <!-- Right Column: Misconception Graph + Socratic Ladder + Transfer Check -->
+        <aside class="panel diagnosis-panel" aria-label="Diagnostic insights">
+          <div class="panel-header">
+            <h3>Prerequisite &amp; Misconception Graph</h3>
+            <span class="badge">Live SVG</span>
+          </div>
+
+          <div class="graph-wrap">
+            <svg id="concept-graph-svg" viewBox="0 0 640 260" role="img" aria-label="Prerequisite mastery and misconception dependency graph"></svg>
+            <div class="graph-legend" aria-label="Graph legend">
+              <span><i class="dot dot-mastered"></i>Sound / Mastered</span>
+              <span><i class="dot dot-misconception"></i>Root Misconception</span>
+              <span><i class="dot dot-risk"></i>Impacted Downstream</span>
+            </div>
+          </div>
+
+          <!-- Root Misconception Card -->
+          <div id="misconception-card" class="callout callout-danger" hidden>
+            <div class="callout-eyebrow">Isolated Root Misconception</div>
+            <h4 id="misconception-title"></h4>
+            <p id="misconception-summary"></p>
+          </div>
+
+          <!-- 3-Tier Socratic Scaffolding Accordion -->
+          <section id="scaffolding-section" class="accordion" aria-labelledby="scaffolding-heading" hidden>
+            <div class="section-subhead">
+              <h4 id="scaffolding-heading">3-Tier Socratic Scaffolding Ladder</h4>
+              <span class="badge">Answer Locked</span>
+            </div>
+            <p class="muted-note">Open one tier at a time. Opening a tier records a hint for your Hint-to-Mastery Ratio.</p>
+            <div id="scaffolding-list" class="accordion-stack"></div>
+          </section>
+
+          <!-- Isomorphic Transfer Check -->
+          <section id="transfer-section" class="transfer-card" aria-labelledby="transfer-heading" hidden>
+            <div class="section-subhead">
+              <h4 id="transfer-heading">Transfer Verification Gate</h4>
+              <span class="badge badge-success">Unlocked</span>
+            </div>
+            <p id="transfer-question" class="transfer-question"></p>
+            <div id="transfer-options" class="transfer-options"></div>
+            <div id="transfer-feedback" class="transfer-feedback" role="status" aria-live="polite" hidden></div>
+          </section>
+        </aside>
+      </div>
+    </section>
+
+    <!-- VIEW 2: COHORT MISCONCEPTION HEATMAP -->
+    <section id="view-cohort" class="view-panel" hidden>
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h3>Educator Cohort Misconception Heatmap</h3>
+            <p class="muted-note">Aggregates simulated 64-student pilot cohort baseline with your live browser session runs (zero student PII).</p>
+          </div>
+          <span class="badge badge-accent">Live + Baseline (N = 64)</span>
+        </div>
+
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">Misconception Pattern</th>
+                <th scope="col">Subject</th>
+                <th scope="col">Affected Share</th>
+                <th scope="col">Avg. Hints → Mastery</th>
+                <th scope="col">Transfer Pass Rate</th>
+                <th scope="col">Recommended Mini-Lesson</th>
+              </tr>
+            </thead>
+            <tbody id="cohort-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: EVALUATION & PILOT PLAN -->
+    <section id="view-evaluation" class="view-panel" hidden>
+      <div class="eval-grid">
+        <section class="panel" aria-labelledby="live-telemetry-heading">
+          <div class="panel-header">
+            <h3 id="live-telemetry-heading">Live Session Evaluation Telemetry</h3>
+            <span class="badge badge-accent">Real-Time</span>
+          </div>
+          <p class="muted-note">Every X-Ray run, Socratic hint opened, and Transfer Check attempt updates these research metrics locally.</p>
+          <dl class="telemetry-grid">
+            <div class="metric-box">
+              <dt>Total X-Ray Runs</dt>
+              <dd id="metric-runs">0</dd>
+            </div>
+            <div class="metric-box">
+              <dt>First-Pass Divergence Rate</dt>
+              <dd id="metric-divergence">0%</dd>
+            </div>
+            <div class="metric-box">
+              <dt>Transfer Check Accuracy</dt>
+              <dd id="metric-transfer">—</dd>
+            </div>
+            <div class="metric-box">
+              <dt>Hint-to-Mastery Ratio</dt>
+              <dd id="metric-hints">0</dd>
+            </div>
+          </dl>
+          <div class="eval-actions">
+            <button type="button" id="reset-telemetry-btn" class="btn btn-subtle">Reset Local Session Data</button>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="pilot-design-heading">
+          <div class="panel-header">
+            <h3 id="pilot-design-heading">Randomized Crossover Classroom Pilot Plan</h3>
+            <span class="badge">IRB-Ready Design</span>
+          </div>
+          <div class="pilot-blocks">
+            <article class="pilot-card">
+              <h4>1. Experimental Protocol (4-Week Crossover)</h4>
+              <p>Two introductory STEM sections (N ≈ 120 undergraduates) alternate between <strong>Control (standard answer-giving AI)</strong> and <strong>Treatment (TraceMind Answer-Locked X-Ray)</strong> across two consecutive units to eliminate instructor and cohort bias.</p>
+            </article>
+            <article class="pilot-card">
+              <h4>2. Primary Learning Outcomes</h4>
+              <ul>
+                <li><strong>7-Day Delayed Transfer Accuracy:</strong> Unassisted performance on structurally isomorphic novel problems (target: +18% over control).</li>
+                <li><strong>Misconception Recurrence Rate:</strong> Frequency of repeating the same root error after feedback (target: −40%).</li>
+                <li><strong>Hint-to-Mastery Ratio:</strong> Average Socratic tiers opened before passing Transfer Check (measures scaffolding efficiency).</li>
+              </ul>
+            </article>
+            <article class="pilot-card">
+              <h4>3. Privacy-by-Design &amp; Zero-Cost Deployment</h4>
+              <p>All diagnostic parsing and concept-graph mapping run <strong>100% client-side in the browser</strong>. No student essays, names, or grades leave the device—ensuring FERPA alignment and \$0 server cost for under-resourced schools.</p>
+            </article>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>TraceMind · Built for <strong>ConstructEd 2026</strong> by Hao Li · Zero-login, 100% client-side, MIT Licensed.</p>
+  </footer>
+
+  <!-- Native Light-Dismiss Modal Dialog for Diagnostic Brief Export -->
+  <dialog id="report-dialog" class="modal-dialog" closedby="any" aria-labelledby="report-dialog-title">
+    <div class="modal-inner">
+      <div class="modal-header">
+        <h3 id="report-dialog-title">Export Diagnostic Brief</h3>
+        <button type="button" id="close-report-btn" class="btn btn-ghost" aria-label="Close dialog">Close</button>
+      </div>
+      <p class="muted-note">Share this structured brief with an instructor or keep it in your study log. Generated locally from your current session.</p>
+      <pre id="report-preview" class="report-preview"></pre>
+      <div class="modal-actions">
+        <button type="button" id="copy-report-btn" class="btn btn-primary">Copy Markdown</button>
+        <button type="button" id="download-md-btn" class="btn btn-secondary">Download .md</button>
+        <button type="button" id="download-json-btn" class="btn btn-subtle">Download .json</button>
+        <span id="copy-status" class="muted-note" role="status" aria-live="polite"></span>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module" src="./js/app.mjs"></script>
+</body>
+</html>

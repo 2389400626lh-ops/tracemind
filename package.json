@@ -1,0 +1,20 @@
+{
+  "name": "tracemind",
+  "version": "1.0.0",
+  "description": "TraceMind — Socratic Reasoning X-Ray & Misconception Coach for ConstructEd 2026",
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"tests/*.test.mjs\"",
+    "serve": "npx --yes serve docs -l 4173"
+  },
+  "keywords": [
+    "education",
+    "edtech",
+    "socratic-tutor",
+    "misconception-diagnosis",
+    "metacognition",
+    "constructed-2026"
+  ],
+  "author": "Hao Li",
+  "license": "MIT"
+}
